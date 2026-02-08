@@ -1,73 +1,126 @@
-# React + TypeScript + Vite
+# Task Manager Frontend
 
-This template provides a minimal setup to get React working in Vite with HMR and some ESLint rules.
+React SPA for the Task Manager POC. It talks to the GraphQL backend and lets you manage **users** and **tasks** (create, toggle completion, delete).
 
-Currently, two official plugins are available:
+## Tech Stack
 
-- [@vitejs/plugin-react](https://github.com/vitejs/vite-plugin-react/blob/main/packages/plugin-react) uses [Babel](https://babeljs.io/) (or [oxc](https://oxc.rs) when used in [rolldown-vite](https://vite.dev/guide/rolldown)) for Fast Refresh
-- [@vitejs/plugin-react-swc](https://github.com/vitejs/vite-plugin-react/blob/main/packages/plugin-react-swc) uses [SWC](https://swc.rs/) for Fast Refresh
+| Category   | Technology |
+|-----------|------------|
+| Framework | React 19 |
+| Language  | TypeScript |
+| Build     | Vite 7 |
+| API client| Apollo Client 4, GraphQL |
+| Styling   | Tailwind CSS 4 |
+| Icons     | Lucide React |
+| Notifications | React Hot Toast |
+| Lint      | ESLint 9 |
 
-## React Compiler
+## What You'll See
 
-The React Compiler is not enabled on this template because of its impact on dev & build performances. To add it, see [this documentation](https://react.dev/learn/react-compiler/installation).
+- **TaskFlow** UI: header, form to add tasks, and a list of tasks with actions (toggle complete, delete).
+- **User management** (e.g. modal) to create/edit/delete users; tasks are assigned to users.
+- Toasts for success/error feedback.
+- Responsive layout with a clean, modern look (Tailwind).
 
-## Expanding the ESLint configuration
+The app expects the **backend** at **http://localhost:4000**. Start the backend first (see root or backend README).
 
-If you are developing a production application, we recommend updating the configuration to enable type-aware lint rules:
+## Configuration
 
-```js
-export default defineConfig([
-  globalIgnores(['dist']),
-  {
-    files: ['**/*.{ts,tsx}'],
-    extends: [
-      // Other configs...
+### API URL
 
-      // Remove tseslint.configs.recommended and replace with this
-      tseslint.configs.recommendedTypeChecked,
-      // Alternatively, use this for stricter rules
-      tseslint.configs.strictTypeChecked,
-      // Optionally, add this for stylistic rules
-      tseslint.configs.stylisticTypeChecked,
+The GraphQL endpoint is set in `src/api/client.ts`:
 
-      // Other configs...
-    ],
-    languageOptions: {
-      parserOptions: {
-        project: ['./tsconfig.node.json', './tsconfig.app.json'],
-        tsconfigRootDir: import.meta.dirname,
-      },
-      // other options...
-    },
-  },
-])
+```ts
+uri: 'http://localhost:4000'
 ```
 
-You can also install [eslint-plugin-react-x](https://github.com/Rel1cx/eslint-react/tree/main/packages/plugins/eslint-plugin-react-x) and [eslint-plugin-react-dom](https://github.com/Rel1cx/eslint-react/tree/main/packages/plugins/eslint-plugin-react-dom) for React-specific lint rules:
+Change this if your backend runs on another host or port.
 
-```js
-// eslint.config.js
-import reactX from 'eslint-plugin-react-x'
-import reactDom from 'eslint-plugin-react-dom'
+### Build / Dev
 
-export default defineConfig([
-  globalIgnores(['dist']),
-  {
-    files: ['**/*.{ts,tsx}'],
-    extends: [
-      // Other configs...
-      // Enable lint rules for React
-      reactX.configs['recommended-typescript'],
-      // Enable lint rules for React DOM
-      reactDom.configs.recommended,
-    ],
-    languageOptions: {
-      parserOptions: {
-        project: ['./tsconfig.node.json', './tsconfig.app.json'],
-        tsconfigRootDir: import.meta.dirname,
-      },
-      // other options...
-    },
-  },
-])
+- **Dev server:** Vite default port is **5173** (or next available).
+- **Preview:** `npm run preview` serves the production build locally.
+
+No `.env` is required for basic local use; the API URL is hardcoded as above.
+
+## Setup & Run (Local)
+
+### 1. Install dependencies
+
+```bash
+cd task-manager-frontend
+npm install
 ```
+
+### 2. Start the dev server
+
+```bash
+npm run dev
+```
+
+Vite will print the local URL (e.g. **http://localhost:5173**). Open it in the browser. Ensure the **task-manager-backend** is running at **http://localhost:4000**.
+
+### 3. Build for production
+
+```bash
+npm run build
+```
+
+Output goes to `dist/`. To try it locally:
+
+```bash
+npm run preview
+```
+
+## Scripts
+
+| Script   | Command              | Description |
+|----------|----------------------|-------------|
+| `dev`    | `vite`               | Start dev server with HMR. |
+| `build`  | `tsc -b && vite build` | Type-check and build for production. |
+| `preview`| `vite preview`       | Serve the production build. |
+| `lint`   | `eslint .`           | Run ESLint. |
+
+## Project Structure
+
+```text
+task-manager-frontend/
+├── public/           # Static assets
+├── src/
+│   ├── api/
+│   │   ├── client.ts   # Apollo Client (GraphQL endpoint)
+│   │   └── queries.ts  # GraphQL operations
+│   ├── components/
+│   │   ├── AddTaskForm.tsx
+│   │   ├── TaskList.tsx
+│   │   ├── Modal.tsx
+│   │   └── UserAdminModal.tsx
+│   ├── App.tsx
+│   ├── App.css
+│   ├── main.tsx
+│   └── index.css
+├── index.html
+├── vite.config.ts
+├── tailwind.config.js
+├── tsconfig.json
+└── package.json
+```
+
+## How to Test Locally (Full Flow)
+
+1. **Start the backend** (from repo root or `task-manager-backend`):
+   ```bash
+   cd task-manager-backend
+   npm install && npx prisma generate && npx prisma migrate deploy
+   npm run dev
+   ```
+2. **Start the frontend** (in another terminal):
+   ```bash
+   cd task-manager-frontend
+   npm install
+   npm run dev
+   ```
+3. Open **http://localhost:5173** (or the URL Vite shows).
+4. Create a user (if the UI has user admin), then create tasks and use toggle/delete to verify everything works.
+
+If the backend is not running, the UI will show errors when loading or mutating data; check the browser console and ensure the backend is up at **http://localhost:4000**.
